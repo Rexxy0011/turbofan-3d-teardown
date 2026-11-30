@@ -8,6 +8,16 @@ An interactive, procedural 3D twin-spool high-bypass turbofan jet engine built i
 - **Clickable 3D Part Inspection:** Click any stage on the 3D engine (or in the stage list) for a live 3D-tracked engineering spec callout.
 - **Live Telemetry HUD:** Real-time thrust (`kN`), dual-spool N1/N2 RPM, exhaust gas temperature (`°C`), and nozzle exit area (`%`).
 
+## Keyboard Shortcuts & Controls
+| Input | Action |
+| :--- | :--- |
+| `1` – `4` | Switch render mode (`SOLID`, `CUTAWAY`, `X-RAY`, `WIREFRAME`) |
+| `D` | Toggle **Dark Aerospace Lab** / **Light Studio CAD** mode |
+| `H` | Hide / Show HUD panels for clean screen recordings |
+| `Space` | Toggle cinematic **Auto Tour** orbit + teardown cycle |
+| `R` / Double-Click | Smoothly reset camera to ISO framing |
+| Click Stage / `Esc` | Open or dismiss floating 3D-tracked part inspection callout |
+
 ## Run Locally
 Zero build step required — serve the directory with any static HTTP server:
 
