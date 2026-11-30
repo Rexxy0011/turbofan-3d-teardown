@@ -217,6 +217,7 @@ body.hud-hidden .hud-panel {
 .status-pill.afterburner {
   background: var(--accent-soft);
   color: var(--accent);
+  box-shadow: 0 0 10px rgba(255, 77, 0, 0.28);
 }
 
 .metric-group {
@@ -592,6 +593,10 @@ input[type="range"]::-webkit-slider-thumb {
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.14);
   background: var(--accent);
+}
+
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .control-ticks {
