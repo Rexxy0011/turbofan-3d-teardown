@@ -734,6 +734,9 @@ const elN2 = document.getElementById('val-n2');
 const elEgt = document.getElementById('val-egt');
 const elNozzle = document.getElementById('val-nozzle');
 const elAbStatus = document.getElementById('ab-status');
+const elFps = document.getElementById('val-fps');
+let fpsFrames = 0;
+let fpsAccum = 0;
 
 const calloutPin = document.getElementById('callout-pin');
 const calloutCode = document.getElementById('callout-code');
@@ -927,6 +930,14 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.getElapsedTime();
+
+  fpsFrames++;
+  fpsAccum += dt;
+  if (fpsAccum >= 0.4) {
+    elFps.textContent = Math.round(fpsFrames / fpsAccum);
+    fpsFrames = 0;
+    fpsAccum = 0;
+  }
 
   if (state.autoTour) {
     const cycle = (Math.sin(elapsed * 0.55 - Math.PI / 2) + 1) * 0.5;
