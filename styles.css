@@ -167,6 +167,11 @@ body.hud-hidden .hud-panel {
   border-color: rgba(255, 77, 0, 0.32);
 }
 
+.mode-btn.demo-pulse {
+  transform: scale(0.94);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 .divider {
   width: 1px;
   height: 16px;

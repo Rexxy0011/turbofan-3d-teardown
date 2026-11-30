@@ -889,6 +889,157 @@ document.getElementById('btn-airflow').addEventListener('click', (e) => {
   e.currentTarget.classList.toggle('active', state.showAirflow);
 });
 
+const btnShowcase = document.getElementById('btn-showcase');
+let showcaseActive = false;
+let showcaseStartTime = 0;
+let showcaseStepIdx = 0;
+
+function pulseBtn(el) {
+  if (!el) return;
+  el.classList.add('demo-pulse');
+  setTimeout(() => el.classList.remove('demo-pulse'), 220);
+}
+
+function setCamPreset(name) {
+  const btn = document.querySelector(`.preset-btn[data-cam="${name}"]`);
+  document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+    pulseBtn(btn);
+  }
+  const p = camPresets[name];
+  state.targetCamPos = p.pos.clone();
+  state.targetCamLook = p.look.clone();
+}
+
+function setDarkMode(enabled) {
+  if (state.darkMode === enabled) return;
+  btnTheme.click();
+  pulseBtn(btnTheme);
+}
+
+function setSound(enabled) {
+  if (soundEnabled === enabled) return;
+  toggleAudio();
+  pulseBtn(document.getElementById('btn-audio'));
+}
+
+const SHOWCASE_TIMELINE = [
+  {
+    at: 0.0,
+    run: () => {
+      state.autoTour = false;
+      document.getElementById('btn-demo').classList.remove('active');
+      setDarkMode(false);
+      setRenderMode('solid');
+      selectPart(null);
+      setCamPreset('iso');
+      state.targetExplode = 0;
+      state.targetThrottle = 0.35;
+      sliderExplode.value = 0;
+      sliderThrottle.value = 35;
+    },
+  },
+  {
+    at: 2.0,
+    run: () => {
+      setRenderMode('cutaway');
+      pulseBtn(document.querySelector('.mode-btn[data-mode="cutaway"]'));
+      setCamPreset('side');
+      state.targetExplode = 0.82;
+      sliderExplode.value = 82;
+    },
+  },
+  {
+    at: 4.5,
+    run: () => {
+      selectPart('combustor');
+      setSound(true);
+    },
+  },
+  {
+    at: 6.8,
+    run: () => {
+      selectPart(null);
+      setRenderMode('xray');
+      pulseBtn(document.querySelector('.mode-btn[data-mode="xray"]'));
+      setCamPreset('intake');
+    },
+  },
+  {
+    at: 9.2,
+    run: () => {
+      setRenderMode('wireframe');
+      pulseBtn(document.querySelector('.mode-btn[data-mode="wireframe"]'));
+      setCamPreset('iso');
+    },
+  },
+  {
+    at: 11.4,
+    run: () => {
+      setDarkMode(true);
+      setRenderMode('cutaway');
+      pulseBtn(document.querySelector('.mode-btn[data-mode="cutaway"]'));
+      state.targetThrottle = 1.0;
+      sliderThrottle.value = 100;
+    },
+  },
+  {
+    at: 14.0,
+    run: () => {
+      setCamPreset('exhaust');
+    },
+  },
+  {
+    at: 16.4,
+    run: () => {
+      state.autoTour = true;
+      const tourBtn = document.getElementById('btn-demo');
+      tourBtn.classList.add('active');
+      pulseBtn(tourBtn);
+    },
+  },
+  {
+    at: 18.8,
+    run: () => {
+      state.autoTour = false;
+      document.getElementById('btn-demo').classList.remove('active');
+      setSound(false);
+      state.targetExplode = 0.35;
+      sliderExplode.value = 35;
+      state.targetThrottle = 1.0;
+      sliderThrottle.value = 100;
+      setCamPreset('iso');
+    },
+  },
+  {
+    at: 20.0,
+    run: () => {
+      stopShowcase();
+    },
+  },
+];
+
+function startShowcase() {
+  showcaseActive = true;
+  showcaseStartTime = performance.now();
+  showcaseStepIdx = 0;
+  btnShowcase.classList.add('active');
+  SHOWCASE_TIMELINE[0].run();
+  showcaseStepIdx = 1;
+}
+
+function stopShowcase() {
+  showcaseActive = false;
+  btnShowcase.classList.remove('active');
+  btnShowcase.textContent = '20s DEMO';
+}
+
+btnShowcase.addEventListener('click', () => {
+  if (showcaseActive) stopShowcase();
+  else startShowcase();
+});
+
 document.getElementById('btn-demo').addEventListener('click', (e) => {
   state.autoTour = !state.autoTour;
   e.currentTarget.classList.toggle('active', state.autoTour);
@@ -946,6 +1097,16 @@ function animate() {
     elFps.textContent = Math.round(fpsFrames / fpsAccum);
     fpsFrames = 0;
     fpsAccum = 0;
+  }
+
+  if (showcaseActive) {
+    const tSec = (performance.now() - showcaseStartTime) / 1000;
+    const rem = Math.max(0, 20 - tSec);
+    btnShowcase.textContent = `DEMO ${rem.toFixed(0)}s`;
+    while (showcaseStepIdx < SHOWCASE_TIMELINE.length && tSec >= SHOWCASE_TIMELINE[showcaseStepIdx].at) {
+      SHOWCASE_TIMELINE[showcaseStepIdx].run();
+      showcaseStepIdx++;
+    }
   }
 
   if (state.autoTour) {
@@ -1117,6 +1278,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === '4') setRenderMode('wireframe');
   else if (k === 'd') btnTheme.click();
   else if (k === 'h') btnHud.click();
+  else if (k === 'p') btnShowcase.click();
   else if (k === ' ') {
     e.preventDefault();
     document.getElementById('btn-demo').click();
