@@ -914,6 +914,15 @@ document.querySelectorAll('.preset-btn').forEach((btn) => {
   });
 });
 
+renderer.domElement.addEventListener('dblclick', () => {
+  const p = camPresets.iso;
+  state.targetCamPos = p.pos.clone();
+  state.targetCamLook = p.look.clone();
+  document.querySelectorAll('.preset-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.cam === 'iso');
+  });
+});
+
 controls.addEventListener('start', () => {
   state.targetCamPos = null;
   state.targetCamLook = null;
