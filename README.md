@@ -26,3 +26,11 @@ python3 -m http.server 8787
 ```
 
 Then open `http://localhost:8787`.
+
+## Deploy to GitHub Pages
+Because this project uses native ES modules with zero build step, you can publish a live interactive demo in 10 seconds:
+1. Open **Settings → Pages** on this repository.
+2. Under **Build and deployment**, select **Deploy from a branch** → `main` / `/ (root)` and click **Save**.
+
+## License
+MIT © 2026 Rexxy0011
