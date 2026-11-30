@@ -1,0 +1,18 @@
+# TF-90X — Interactive 3D Turbofan Engine Teardown
+
+An interactive, procedural 3D twin-spool high-bypass turbofan jet engine built in vanilla **Three.js** with real-time exploded teardown kinematics, cutaway/X-ray/wireframe modes, clickable 3D part inspection callouts, airflow streamlines, Mach shock-diamond afterburner physics, and a procedural Web Audio jet turbine synth.
+
+## Features
+- **9 Procedural 3D Axial Assemblies:** Titanium spiral spinner, 22-blade wide-chord fan, composite nacelle, 3-stage LP compressor, 5-stage HP core compressor, glowing annular combustor with 16 copper fuel injectors, HPT/LPT turbine stages, coaxial twin-spool shafts, and a 16-petal vectoring afterburner nozzle.
+- **Interactive Controls:** Exploded teardown slider (`0%–100%`), throttle & afterburner spool control, `SOLID` / `CUTAWAY` / `X-RAY` / `WIREFRAME` render modes, `DARK / LIGHT` studio toggle, `HIDE HUD` recording mode, `AUTO TOUR`, and Web Audio turbine sound synthesis.
+- **Clickable 3D Part Inspection:** Click any stage on the 3D engine (or in the stage list) for a live 3D-tracked engineering spec callout.
+- **Live Telemetry HUD:** Real-time thrust (`kN`), dual-spool N1/N2 RPM, exhaust gas temperature (`°C`), and nozzle exit area (`%`).
+
+## Run Locally
+Zero build step required — serve the directory with any static HTTP server:
+
+```bash
+python3 -m http.server 8787
+```
+
+Then open `http://localhost:8787`.

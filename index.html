@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TF-90X — Interactive 3D Turbofan Engine Teardown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Floating 3D-Projected Part Inspection Callout -->
+  <div id="callout-pin" class="callout-pin hidden">
+    <div class="callout-dot"></div>
+    <div class="callout-line"></div>
+    <div class="callout-card">
+      <div class="callout-head">
+        <span class="callout-badge" id="callout-code">STAGE 02</span>
+        <button class="callout-close" id="callout-close" title="Close inspection">×</button>
+      </div>
+      <div class="callout-title" id="callout-title">22-Blade Wide-Chord Fan</div>
+      <p class="callout-desc" id="callout-desc">Draws ~85% of total engine thrust via high-bypass cold airflow.</p>
+      <div class="callout-specs">
+        <div><span>ALLOY</span><strong id="callout-alloy">Ti-6Al-4V</strong></div>
+        <div><span>OPERATING</span><strong id="callout-op">3,600 RPM</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Technical Header Bar -->
+  <header class="hud-top">
+    <div class="brand-block">
+      <div class="brand-meta">
+        <span>PROPULSION LAB</span>
+        <span class="dot">•</span>
+        <span>CLICK ANY STAGE TO INSPECT</span>
+      </div>
+      <h1 class="brand-title">
+        <span class="model-code">TF-90X</span>
+        <span class="model-sub">TURBOFAN ENGINE</span>
+      </h1>
+    </div>
+
+    <nav class="mode-bar" aria-label="Render Modes">
+      <button class="mode-btn active" data-mode="solid">01 SOLID</button>
+      <button class="mode-btn" data-mode="cutaway">02 CUTAWAY</button>
+      <button class="mode-btn" data-mode="xray">03 X-RAY</button>
+      <button class="mode-btn" data-mode="wireframe">04 WIREFRAME</button>
+      <span class="divider"></span>
+      <button class="mode-btn toggle-btn active" id="btn-airflow">AIRFLOW</button>
+      <button class="mode-btn toggle-btn" id="btn-demo">AUTO TOUR</button>
+      <button class="mode-btn toggle-btn" id="btn-audio">SOUND OFF</button>
+      <span class="divider"></span>
+      <button class="mode-btn" id="btn-theme">DARK MODE</button>
+      <button class="mode-btn" id="btn-hud">HIDE HUD</button>
+    </nav>
+  </header>
+
+  <!-- Right Live Telemetry Panel (Compact, Edge-Pinned) -->
+  <aside class="hud-telemetry hud-panel">
+    <div class="telemetry-header">
+      <span>LIVE TELEMETRY</span>
+      <span class="status-pill" id="ab-status">NOMINAL</span>
+    </div>
+
+    <div class="metric-group">
+      <div class="metric-label">THRUST OUTPUT</div>
+      <div class="metric-value"><span id="val-thrust">48.2</span> <span class="unit">kN</span></div>
+      <div class="metric-bar"><div class="metric-fill" id="bar-thrust"></div></div>
+    </div>
+
+    <div class="metric-row">
+      <div class="metric-cell">
+        <div class="metric-label">N1 FAN</div>
+        <div class="metric-value sm"><span id="val-n1">1,420</span> <span class="unit">RPM</span></div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">N2 CORE</div>
+        <div class="metric-value sm"><span id="val-n2">6,840</span> <span class="unit">RPM</span></div>
+      </div>
+    </div>
+
+    <div class="metric-row">
+      <div class="metric-cell">
+        <div class="metric-label">EGT TEMP</div>
+        <div class="metric-value sm"><span id="val-egt">520</span> <span class="unit">°C</span></div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">NOZZLE</div>
+        <div class="metric-value sm"><span id="val-nozzle">74</span> <span class="unit">%</span></div>
+      </div>
+    </div>
+
+    <div class="camera-presets">
+      <div class="metric-label">CAMERA</div>
+      <div class="preset-grid">
+        <button class="preset-btn active" data-cam="iso">ISO</button>
+        <button class="preset-btn" data-cam="intake">IN</button>
+        <button class="preset-btn" data-cam="side">SIDE</button>
+        <button class="preset-btn" data-cam="exhaust">AFT</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Left Clickable Component Inspector List (Compact, Edge-Pinned) -->
+  <aside class="hud-parts hud-panel" id="parts-legend">
+    <div class="telemetry-header">
+      <span>INSPECT STAGES</span>
+      <span class="part-count">09</span>
+    </div>
+    <ul class="parts-list" id="parts-list">
+      <li data-part="spinner"><span class="idx">01</span> Titanium Spinner</li>
+      <li data-part="fan"><span class="idx">02</span> 22-Blade Fan</li>
+      <li data-part="nacelle"><span class="idx">03</span> Outer Nacelle</li>
+      <li data-part="lpc"><span class="idx">04</span> 3-Stage LPC</li>
+      <li data-part="hpc"><span class="idx">05</span> 5-Stage HPC Core</li>
+      <li data-part="combustor"><span class="idx">06</span> Combustor</li>
+      <li data-part="turbine"><span class="idx">07</span> HPT &amp; LPT</li>
+      <li data-part="shaft"><span class="idx">08</span> Twin-Spool Shafts</li>
+      <li data-part="nozzle"><span class="idx">09</span> Afterburner Nozzle</li>
+    </ul>
+  </aside>
+
+  <!-- Bottom Interactive Control Deck -->
+  <footer class="hud-bottom hud-panel">
+    <div class="control-card">
+      <div class="control-head">
+        <label for="slider-explode">EXPLODED TEARDOWN</label>
+        <span class="control-readout" id="readout-explode">0%</span>
+      </div>
+      <input type="range" id="slider-explode" min="0" max="100" value="0" step="0.5" />
+      <div class="control-ticks">
+        <span>ASSEMBLED</span>
+        <span>HALF SPLIT</span>
+        <span>FULL TEARDOWN</span>
+      </div>
+    </div>
+
+    <div class="control-card">
+      <div class="control-head">
+        <label for="slider-throttle">THROTTLE / AFTERBURNER</label>
+        <span class="control-readout accent" id="readout-throttle">35% CRUISE</span>
+      </div>
+      <input type="range" id="slider-throttle" min="5" max="100" value="35" step="1" />
+      <div class="control-ticks">
+        <span>IDLE</span>
+        <span>CLIMB</span>
+        <span class="hot-tick">AFTERBURNER</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="engine.js"></script>
+</body>
+</html>
