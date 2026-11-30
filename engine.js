@@ -1086,3 +1086,26 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
+
+// Keyboard shortcuts for quick demo & recording control
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (k === '1') setRenderMode('solid');
+  else if (k === '2') setRenderMode('cutaway');
+  else if (k === '3') setRenderMode('xray');
+  else if (k === '4') setRenderMode('wireframe');
+  else if (k === 'd') btnTheme.click();
+  else if (k === 'h') btnHud.click();
+  else if (k === ' ') {
+    e.preventDefault();
+    document.getElementById('btn-demo').click();
+  } else if (k === 'r') {
+    const p = camPresets.iso;
+    state.targetCamPos = p.pos.clone();
+    state.targetCamLook = p.look.clone();
+    selectPart(null);
+  } else if (k === 'escape') {
+    selectPart(null);
+  }
+});
